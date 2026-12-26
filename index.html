@@ -123,6 +123,11 @@
     .settings-description{font-size:11px;color:var(--muted);margin:0 0 20px}
     .setting-row{min-height:66px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:18px}
     .setting-name{font-size:12px;font-weight:600}.setting-help{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.45}
+    .pin-form{display:grid;gap:9px;max-width:360px;padding:4px 0 20px;border-bottom:1px solid var(--line);margin-bottom:15px}
+    .pin-form label{font-size:10px;font-weight:600;color:var(--muted)}
+    .pin-form input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--text);letter-spacing:2px}
+    .pin-form .text-button{justify-self:start;padding:9px 12px}
+    .pin-message{min-height:16px;color:var(--red);font-size:10px}
     .toggle{width:36px;height:20px;border:0;border-radius:20px;background:var(--surface-3);padding:2px;cursor:pointer;flex:none;transition:.2s}
     .toggle:before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:.2s}
     .toggle[aria-checked="true"]{background:#6685f6}.toggle[aria-checked="true"]:before{transform:translateX(16px)}
@@ -145,6 +150,7 @@
     .login-card label{display:block;font-size:11px;font-weight:600;margin-bottom:7px}
     .login-card input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--text);letter-spacing:3px}
     .login-card .lock-button{margin-top:13px}
+    .login-card .lock-button[hidden]{display:none}
     .login-error{min-height:18px;color:var(--red);font-size:11px;margin-top:9px}
     .login-note{border-top:1px solid var(--line);padding-top:14px;margin-top:10px!important;font-size:10px!important}
     .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,15px);opacity:0;background:var(--text);color:var(--bg);padding:11px 16px;border-radius:10px;box-shadow:var(--shadow);font-size:12px;font-weight:600;transition:.22s;pointer-events:none;z-index:5}
@@ -175,12 +181,13 @@
     <form class="login-card" id="login-form">
       <div class="brand"><span class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>sentinel<small>PERSONAL SECURITY</small></span></div>
       <h1>Sign in to your laptop</h1>
-      <p>Enter the one-time pairing PIN shown in the Sentinel terminal on your laptop.</p>
-      <label for="pairing-pin">Pairing PIN</label>
+      <p>Enter the PIN set for this laptop. On first connection, use the initial PIN shown in the Sentinel terminal.</p>
+      <label for="pairing-pin">Your PIN</label>
       <input id="pairing-pin" name="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required>
-      <button class="lock-button" type="submit">Connect securely</button>
+      <button class="lock-button" type="submit">Connect</button>
+      <button class="lock-button" id="passkey-login" type="button" hidden>Unlock with phone biometrics</button>
       <div class="login-error" id="login-error" role="alert"></div>
-      <p class="login-note">Phone and laptop must be on the same private Wi-Fi network. Bluetooth is not used. This local version does not work over mobile data or away from home.</p>
+      <p class="login-note">Phone and laptop must be on the same private Wi-Fi network. Bluetooth is not used. This local version does not work over mobile data or away from home. Face ID and fingerprint sign-in require HTTPS and a trusted certificate.</p>
     </form>
   </section>
   <div class="app">
@@ -243,6 +250,20 @@
               <div class="setting-row"><div><div class="setting-name">Compact layout</div><div class="setting-help">Show more information in less space.</div></div><button class="toggle" role="switch" aria-checked="false" aria-label="Compact layout"></button></div>
             </section>
             <section class="settings-section" id="settings-security"><h2>Security</h2><p class="settings-description">Control how your devices respond to suspicious activity.</p>
+              <form class="pin-form" id="pin-form">
+                <div><div class="setting-name">Change your PIN</div><div class="setting-help">Your PIN is saved on this laptop and stays the same after Sentinel restarts. Use 6 to 12 digits.</div></div>
+                <label for="current-pin">Current PIN</label><input id="current-pin" name="current-pin" type="password" inputmode="numeric" autocomplete="current-password" minlength="6" maxlength="12" required>
+                <label for="new-pin">New PIN</label><input id="new-pin" name="new-pin" type="password" inputmode="numeric" autocomplete="new-password" minlength="6" maxlength="12" required>
+                <label for="confirm-pin">Confirm new PIN</label><input id="confirm-pin" name="confirm-pin" type="password" inputmode="numeric" autocomplete="new-password" minlength="6" maxlength="12" required>
+                <button class="text-button" type="submit">Save PIN</button>
+                <div class="pin-message" id="pin-message" role="alert"></div>
+              </form>
+              <div class="pin-form" id="passkey-settings">
+                <div><div class="setting-name">Phone biometric unlock</div><div class="setting-help" id="passkey-status">Use your phone's Face ID, fingerprint, or device passkey to sign in.</div></div>
+                <button class="text-button" id="register-passkey" type="button">Set up phone passkey</button>
+                <button class="text-button danger" id="remove-passkeys" type="button" hidden>Remove phone passkeys</button>
+                <div class="pin-message" id="passkey-message" role="alert"></div>
+              </div>
               <div class="setting-row"><div><div class="setting-name">Automatic protection</div><div class="setting-help">Arm protection when your phone leaves your trusted locations.</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="Automatic protection"></button></div>
               <div class="setting-row"><div><div class="setting-name">Sign-in attempt alerts</div><div class="setting-help">Get notified when an unfamiliar person tries to access your laptop.</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="Sign-in attempt alerts"></button></div>
               <div class="setting-row"><div><div class="setting-name">Siren duration</div><div class="setting-help">How long the alarm sounds before stopping automatically.</div></div><select aria-label="Siren duration"><option>30 seconds</option><option>1 minute</option><option>2 minutes</option></select></div>
@@ -302,6 +323,71 @@
           });
         });
       }
+      function base64urlToBuffer(value) {
+        var base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+        base64 += "=".repeat((4 - base64.length % 4) % 4);
+        var binary = atob(base64);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return bytes.buffer;
+      }
+      function bufferToBase64url(buffer) {
+        var bytes = new Uint8Array(buffer);
+        var binary = "";
+        for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+      function publicKeyCreationOptions(options) {
+        options.challenge = base64urlToBuffer(options.challenge);
+        options.user.id = base64urlToBuffer(options.user.id);
+        (options.excludeCredentials || []).forEach(function (item) {
+          item.id = base64urlToBuffer(item.id);
+        });
+        return options;
+      }
+      function publicKeyRequestOptions(options) {
+        options.challenge = base64urlToBuffer(options.challenge);
+        (options.allowCredentials || []).forEach(function (item) {
+          item.id = base64urlToBuffer(item.id);
+        });
+        return options;
+      }
+      function serializeCredential(credential) {
+        var response = credential.response;
+        var result = {
+          id: bufferToBase64url(credential.rawId),
+          rawId: bufferToBase64url(credential.rawId),
+          type: credential.type,
+          authenticatorAttachment: credential.authenticatorAttachment,
+          clientExtensionResults: credential.getClientExtensionResults(),
+          response: { clientDataJSON: bufferToBase64url(response.clientDataJSON) }
+        };
+        if (response.attestationObject) {
+          result.response.attestationObject = bufferToBase64url(response.attestationObject);
+        } else {
+          result.response.authenticatorData = bufferToBase64url(response.authenticatorData);
+          result.response.signature = bufferToBase64url(response.signature);
+          result.response.userHandle = response.userHandle ? bufferToBase64url(response.userHandle) : null;
+        }
+        return result;
+      }
+      function updatePasskeySettings(status) {
+        var secureSupport = status.secure && window.isSecureContext && navigator.credentials && window.PublicKeyCredential;
+        var registerButton = document.getElementById("register-passkey");
+        var removeButton = document.getElementById("remove-passkeys");
+        var loginButton = document.getElementById("passkey-login");
+        registerButton.disabled = !secureSupport;
+        removeButton.hidden = !status.enabled;
+        loginButton.hidden = !status.enabled || !secureSupport;
+        document.getElementById("passkey-status").textContent = status.enabled
+          ? status.count + " phone passkey(s) saved. Use your phone's biometric prompt to sign in."
+          : secureSupport
+            ? "Set up Face ID, fingerprint, or your phone's device passkey for sign-in."
+            : "Phone biometrics require HTTPS with a certificate trusted by your phone.";
+      }
+      function refreshPasskeyStatus() {
+        return api("/api/passkeys/status").then(updatePasskeySettings);
+      }
       function updateDeviceName(name) {
         document.querySelectorAll(".device-name,.device-card h3,.device-list-item strong").forEach(function (element) {
           element.textContent = name;
@@ -355,6 +441,9 @@
         document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "light" ? "#f4f6fa" : "#0c1018");
       }
       try { setTheme(localStorage.getItem("sentinel-theme") || "dark"); } catch (_) { setTheme("dark"); }
+      refreshPasskeyStatus().catch(function () {
+        document.getElementById("passkey-status").textContent = "Could not check biometric sign-in status.";
+      });
       function showPage(page) {
         document.querySelectorAll(".page").forEach(function (section) { section.classList.toggle("active", section.id === "page-" + page); });
         document.querySelectorAll("[data-page]").forEach(function (button) { button.classList.toggle("active", button.getAttribute("data-page") === page); });
@@ -395,6 +484,59 @@
           return api("/api/status");
         }).then(unlockApp).catch(function (problem) {
           error.textContent = problem.message;
+        });
+      });
+      document.getElementById("passkey-login").addEventListener("click", function () {
+        var error = document.getElementById("login-error");
+        error.textContent = "";
+        api("/api/passkeys/login/options", {}).then(function (options) {
+          return navigator.credentials.get({ publicKey: publicKeyRequestOptions(options) });
+        }).then(function (credential) {
+          return api("/api/passkeys/login/verify", serializeCredential(credential));
+        }).then(function () {
+          return api("/api/status");
+        }).then(unlockApp).catch(function (problem) {
+          error.textContent = problem.message || "Phone biometric sign-in was cancelled.";
+        });
+      });
+      document.getElementById("pin-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var message = document.getElementById("pin-message");
+        message.textContent = "";
+        api("/api/pin", {
+          current_pin: document.getElementById("current-pin").value,
+          new_pin: document.getElementById("new-pin").value,
+          confirm_pin: document.getElementById("confirm-pin").value
+        }).then(function () {
+          event.target.reset();
+          toast("Your PIN has been saved on this laptop");
+        }).catch(function (problem) {
+          message.textContent = problem.message;
+        });
+      });
+      document.getElementById("register-passkey").addEventListener("click", function () {
+        var message = document.getElementById("passkey-message");
+        message.textContent = "";
+        api("/api/passkeys/register/options", {}).then(function (options) {
+          return navigator.credentials.create({ publicKey: publicKeyCreationOptions(options) });
+        }).then(function (credential) {
+          return api("/api/passkeys/register/verify", serializeCredential(credential));
+        }).then(function () {
+          return refreshPasskeyStatus();
+        }).then(function () {
+          toast("Phone biometric passkey registered");
+        }).catch(function (problem) {
+          message.textContent = problem.message || "Passkey setup was cancelled.";
+        });
+      });
+      document.getElementById("remove-passkeys").addEventListener("click", function () {
+        if (!window.confirm("Remove all phone biometric passkeys from this laptop?")) return;
+        api("/api/passkeys/remove", {}).then(function () {
+          return refreshPasskeyStatus();
+        }).then(function () {
+          toast("Phone passkeys removed");
+        }).catch(function (problem) {
+          document.getElementById("passkey-message").textContent = problem.message;
         });
       });
       document.querySelectorAll(".toggle").forEach(function (button) {

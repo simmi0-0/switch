@@ -4,3 +4,5 @@ __pycache__/
 venv/
 .env
 .env.*
+sentinel_settings.json
+sentinel_settings.json.tmp

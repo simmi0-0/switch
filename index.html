@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1018">
+  <title>Sentinel — Laptop protection</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root {
+      color-scheme: dark;
+      --bg:#0c1018; --surface:#131925; --surface-2:#192130; --surface-3:#202a3b;
+      --line:#252f40; --text:#eef2f8; --muted:#8994a7; --subtle:#5c687b;
+      --green:#58d6a0; --green-soft:rgba(88,214,160,.12); --blue:#8ba8ff;
+      --red:#ff6574; --red-soft:rgba(255,101,116,.12); --amber:#f2bc64;
+      --shadow:0 20px 60px rgba(0,0,0,.22);
+    }
+    [data-theme="light"] {
+      color-scheme:light; --bg:#f4f6fa; --surface:#fff; --surface-2:#f5f7fb; --surface-3:#e9edf5;
+      --line:#e4e8ef; --text:#202838; --muted:#697588; --subtle:#8b95a5;
+      --green:#199b6c; --green-soft:rgba(25,155,108,.1); --blue:#526fe0;
+      --red:#d94859; --red-soft:rgba(217,72,89,.1); --amber:#bb8120;
+      --shadow:0 18px 45px rgba(30,46,75,.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:14px 'DM Sans',sans-serif;min-height:100vh;transition:background .2s,color .2s}
+    button,input,select{font:inherit}
+    button{color:inherit}
+    .app{min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr)}
+    .sidebar{border-right:1px solid var(--line);padding:26px 16px 18px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;background:var(--bg)}
+    .brand{display:flex;align-items:center;gap:11px;padding:0 10px 33px;font:800 19px Manrope,sans-serif;letter-spacing:-.6px}
+    .brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#87a5ff,#5a78ec);display:grid;place-items:center;box-shadow:0 5px 18px rgba(105,135,245,.25);color:white}
+    .brand small{font:500 10px 'DM Sans',sans-serif;letter-spacing:1.6px;color:var(--muted);display:block;margin-top:1px}
+    .nav-label{font-size:10px;font-weight:700;letter-spacing:1.3px;color:var(--subtle);padding:0 12px;margin:3px 0 10px}
+    .nav{display:grid;gap:5px}
+    .nav button{border:0;background:transparent;text-align:left;border-radius:9px;padding:11px 12px;color:var(--muted);display:flex;align-items:center;gap:12px;cursor:pointer;transition:.18s}
+    .nav button:hover,.nav button.active{background:var(--surface-2);color:var(--text)}
+    .nav button.active{box-shadow:inset 2px 0 var(--blue)}
+    .nav svg{width:17px;height:17px;opacity:.88}
+    .nav .count{margin-left:auto;border-radius:20px;background:var(--red-soft);color:var(--red);font-size:10px;padding:3px 7px}
+    .sidebar-bottom{margin-top:auto}
+    .device-mini{padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:15px}
+    .device-mini-top{display:flex;align-items:center;gap:10px}
+    .device-icon{width:35px;height:35px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;display:grid;place-items:center}
+    .device-name{font-size:12px;font-weight:700}.device-sub{font-size:10px;color:var(--muted);margin-top:3px}
+    .online-dot{width:7px;height:7px;border-radius:50%;background:var(--green);margin-left:auto;box-shadow:0 0 0 3px var(--green-soft)}
+    .side-profile{display:flex;align-items:center;padding:8px 5px;gap:10px}
+    .avatar{width:33px;height:33px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#c3b4ff,#7088eb);color:#fff;font-weight:700;font-size:12px}
+    .profile-name{font-size:12px;font-weight:600}.profile-plan{font-size:10px;color:var(--muted);margin-top:3px}
+    .main{padding:0 42px 50px;max-width:1420px;width:100%;margin:0 auto}
+    .topbar{height:84px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:35px}
+    .breadcrumb{font-size:12px;color:var(--muted)}.breadcrumb b{color:var(--text);font-weight:600}
+    .top-actions{display:flex;align-items:center;gap:12px}
+    .icon-button{height:36px;width:36px;border:1px solid var(--line);background:var(--surface);border-radius:10px;display:grid;place-items:center;cursor:pointer;position:relative}
+    .icon-button:hover{background:var(--surface-2)}
+    .notification-indicator{position:absolute;width:6px;height:6px;background:var(--red);border-radius:50%;top:7px;right:7px}
+    .mobile-brand{display:none}
+    .page{display:none}.page.active{display:block}
+    .heading-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:25px}
+    h1{font:700 26px Manrope,sans-serif;letter-spacing:-.8px;margin:0 0 7px}
+    .subheading{color:var(--muted);font-size:13px}
+    .updated{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px;padding-top:7px}
+    .updated .online-dot{margin:0}
+    .alert-banner{display:flex;align-items:center;gap:13px;padding:14px 17px;border:1px solid rgba(242,188,100,.2);background:rgba(242,188,100,.06);border-radius:12px;margin-bottom:22px}
+    [data-theme="light"] .alert-banner{background:rgba(187,129,32,.06)}
+    .alert-icon{width:34px;height:34px;border-radius:10px;background:rgba(242,188,100,.12);color:var(--amber);display:grid;place-items:center;flex:none}
+    .alert-text{font-size:12px;line-height:1.5;color:var(--muted)}.alert-text strong{color:var(--text)}
+    .alert-dismiss{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;padding:5px}
+    .grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);gap:18px}
+    .card{border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+    .protection-card{padding:25px 27px 23px;position:relative;overflow:hidden}
+    .card-heading{display:flex;align-items:center;justify-content:space-between}
+    .eyebrow{font-size:10px;font-weight:700;letter-spacing:1.15px;color:var(--muted);text-transform:uppercase}
+    .status-pill{font-size:10px;color:var(--green);background:var(--green-soft);border:1px solid rgba(88,214,160,.15);padding:6px 9px;border-radius:20px;display:flex;align-items:center;gap:6px}
+    .status-pill .online-dot{width:6px;height:6px;margin:0;box-shadow:none}
+    .protection-main{display:flex;align-items:center;justify-content:space-between;padding:25px 0 23px}
+    .protect-copy h2{font:700 20px Manrope,sans-serif;letter-spacing:-.4px;margin:0 0 7px}
+    .protect-copy p{color:var(--muted);font-size:12px;margin:0;line-height:1.6;max-width:340px}
+    .shield-visual{width:108px;height:108px;border:1px solid rgba(88,214,160,.24);background:radial-gradient(circle,rgba(88,214,160,.13),rgba(88,214,160,.025) 68%);border-radius:50%;display:grid;place-items:center;position:relative;margin-right:17px}
+    .shield-visual:before,.shield-visual:after{content:"";position:absolute;border:1px solid rgba(88,214,160,.12);border-radius:50%;inset:-9px}
+    .shield-visual:after{inset:-19px;border-color:rgba(88,214,160,.06)}
+    .shield-visual svg{color:var(--green);filter:drop-shadow(0 0 12px rgba(88,214,160,.28))}
+    .protection-card.disarmed .shield-visual{border-color:rgba(255,101,116,.25);background:radial-gradient(circle,rgba(255,101,116,.14),rgba(255,101,116,.025) 68%)}
+    .protection-card.disarmed .shield-visual svg{color:var(--red)}
+    .protection-card.disarmed .shield-visual:before,.protection-card.disarmed .shield-visual:after{border-color:rgba(255,101,116,.12)}
+    .lock-button{width:100%;border:0;background:#6685f6;color:#fff;border-radius:10px;padding:13px 16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;box-shadow:0 6px 18px rgba(93,123,239,.2);transition:transform .15s,filter .15s}
+    .lock-button:hover{filter:brightness(1.08);transform:translateY(-1px)}.lock-button:active{transform:translateY(0)}
+    .lock-button.locked{background:var(--green);color:#10251d;box-shadow:0 6px 18px rgba(88,214,160,.14)}
+    .secure-note{font-size:10px;color:var(--subtle);text-align:center;margin:11px 0 0}
+    .side-stack{display:grid;grid-template-rows:1fr 1fr;gap:18px}
+    .siren-card{padding:19px 20px;display:flex;flex-direction:column;justify-content:space-between;min-height:142px}
+    .siren-top{display:flex;align-items:center;justify-content:space-between}
+    .siren-icon{width:34px;height:34px;border-radius:9px;background:var(--red-soft);color:var(--red);display:grid;place-items:center}
+    .siren-card h3,.device-card h3{font:700 14px Manrope,sans-serif;margin:14px 0 4px}
+    .siren-card p,.device-card p{font-size:11px;color:var(--muted);margin:0}
+    .siren-action{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+    .text-button{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:7px 10px;font-size:10px;font-weight:700;cursor:pointer}
+    .text-button.danger{color:var(--red);border-color:rgba(255,101,116,.22);background:var(--red-soft)}
+    .device-card{padding:19px 20px;min-height:142px}
+    .device-card-top{display:flex;align-items:center;gap:11px}
+    .device-card .device-icon{width:38px;height:38px}
+    .device-card h3{margin:0 0 4px}
+    .device-details{border-top:1px solid var(--line);margin-top:15px;padding-top:12px;display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+    .device-details strong{color:var(--text);font-weight:500}
+    .section-row{display:flex;align-items:center;justify-content:space-between;margin:31px 0 13px}
+    .section-title{font:700 15px Manrope,sans-serif;margin:0}
+    .link-button{background:none;border:0;color:var(--blue);font-size:11px;font-weight:600;cursor:pointer}
+    .activity{overflow:hidden}
+    .activity-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 17px;border-bottom:1px solid var(--line)}
+    .activity-row:last-child{border-bottom:0}
+    .activity-icon{width:32px;height:32px;border-radius:9px;background:var(--surface-2);display:grid;place-items:center;color:var(--muted)}
+    .activity-icon.warning{color:var(--amber);background:rgba(242,188,100,.1)}
+    .activity-icon.good{color:var(--green);background:var(--green-soft)}
+    .activity-title{font-size:11px;font-weight:600}.activity-desc{font-size:10px;color:var(--muted);margin-top:4px}
+    .activity-time{font-size:10px;color:var(--muted);white-space:nowrap}
+    .settings-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:22px;align-items:start}
+    .settings-nav{padding:8px;display:grid;gap:3px}
+    .settings-nav button{border:0;background:transparent;color:var(--muted);text-align:left;padding:10px;border-radius:8px;font-size:12px;cursor:pointer}
+    .settings-nav button.active,.settings-nav button:hover{background:var(--surface-2);color:var(--text)}
+    .settings-content{padding:23px 25px}
+    .settings-section{display:none}.settings-section.active{display:block}
+    .settings-section h2{font:700 16px Manrope,sans-serif;margin:0 0 5px}
+    .settings-description{font-size:11px;color:var(--muted);margin:0 0 20px}
+    .setting-row{min-height:66px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .setting-name{font-size:12px;font-weight:600}.setting-help{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.45}
+    .toggle{width:36px;height:20px;border:0;border-radius:20px;background:var(--surface-3);padding:2px;cursor:pointer;flex:none;transition:.2s}
+    .toggle:before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:.2s}
+    .toggle[aria-checked="true"]{background:#6685f6}.toggle[aria-checked="true"]:before{transform:translateX(16px)}
+    select,.select-like{background:var(--surface-2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 28px 8px 10px;font-size:11px;max-width:170px}
+    .theme-choice{display:flex;gap:7px}
+    .theme-choice button{border:1px solid var(--line);background:var(--surface-2);color:var(--muted);padding:7px 10px;border-radius:7px;cursor:pointer;font-size:10px}
+    .theme-choice button.active{border-color:var(--blue);color:var(--text)}
+    .device-list{display:grid;gap:12px}
+    .device-list-item{padding:17px;border:1px solid var(--line);border-radius:11px;display:flex;align-items:center;gap:13px;background:var(--surface)}
+    .device-list-item .device-info{flex:1}.device-list-item strong{font-size:12px}.device-list-item p{font-size:10px;color:var(--muted);margin:4px 0 0}
+    .device-list-item .status-pill{flex:none}
+    .empty-note{padding:35px 20px;text-align:center;color:var(--muted);font-size:12px}
+    body:not(.authenticated) .app,body:not(.authenticated) .mobile-nav{display:none!important}
+    .login-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0,rgba(102,133,246,.12),transparent 55%),var(--bg)}
+    body.authenticated .login-screen{display:none}
+    .login-card{width:min(100%,390px);padding:30px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+    .login-card .brand{padding:0 0 25px}
+    .login-card h1{font-size:21px;margin-bottom:8px}
+    .login-card p{color:var(--muted);font-size:12px;line-height:1.6;margin:0 0 20px}
+    .login-card label{display:block;font-size:11px;font-weight:600;margin-bottom:7px}
+    .login-card input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--text);letter-spacing:3px}
+    .login-card .lock-button{margin-top:13px}
+    .login-error{min-height:18px;color:var(--red);font-size:11px;margin-top:9px}
+    .login-note{border-top:1px solid var(--line);padding-top:14px;margin-top:10px!important;font-size:10px!important}
+    .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,15px);opacity:0;background:var(--text);color:var(--bg);padding:11px 16px;border-radius:10px;box-shadow:var(--shadow);font-size:12px;font-weight:600;transition:.22s;pointer-events:none;z-index:5}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .mobile-nav{display:none}
+    @media(max-width:1000px){.main{padding:0 27px 40px}.app{grid-template-columns:218px minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1.35fr) minmax(250px,.9fr)}}
+    @media(max-width:760px){
+      .app{display:block;padding-bottom:72px}.sidebar{display:none}.main{padding:0 18px 28px}
+      .topbar{height:66px;margin-bottom:25px}.mobile-brand{display:flex;align-items:center;gap:9px;font:800 16px Manrope,sans-serif}
+      .mobile-brand .brand-mark{width:30px;height:30px;border-radius:9px}.breadcrumb{display:none}
+      .heading-row{margin-bottom:19px}h1{font-size:23px}.updated{display:none}
+      .grid{grid-template-columns:1fr}.side-stack{grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:12px}
+      .siren-card,.device-card{padding:15px;min-height:147px}.device-details{gap:8px}.device-details span:last-child{display:none}
+      .protection-card{padding:21px}.shield-visual{width:83px;height:83px;margin-right:10px}.protection-main{padding:23px 0}
+      .protect-copy h2{font-size:17px}.protect-copy p{font-size:11px}
+      .settings-layout{grid-template-columns:1fr;gap:12px}.settings-nav{display:flex;overflow:auto;white-space:nowrap}
+      .settings-nav button{padding:9px 11px}.settings-content{padding:20px 17px}
+      .mobile-nav{position:fixed;z-index:4;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:7px 8px max(7px,env(safe-area-inset-bottom))}
+      .mobile-nav button{border:0;background:none;color:var(--muted);font-size:9px;display:grid;justify-items:center;gap:4px;padding:4px;cursor:pointer}
+      .mobile-nav button.active{color:var(--blue)}.mobile-nav svg{width:18px;height:18px}
+    }
+    @media(max-width:390px){.side-stack{grid-template-columns:1fr}.siren-card,.device-card{min-height:135px}.alert-banner{align-items:flex-start}.activity-row{gap:9px;padding:12px}.activity-time{font-size:9px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <section class="login-screen" aria-label="Sign in">
+    <form class="login-card" id="login-form">
+      <div class="brand"><span class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>sentinel<small>PERSONAL SECURITY</small></span></div>
+      <h1>Sign in to your laptop</h1>
+      <p>Enter the one-time pairing PIN shown in the Sentinel terminal on your laptop.</p>
+      <label for="pairing-pin">Pairing PIN</label>
+      <input id="pairing-pin" name="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required>
+      <button class="lock-button" type="submit">Connect securely</button>
+      <div class="login-error" id="login-error" role="alert"></div>
+      <p class="login-note">Phone and laptop must be on the same private Wi-Fi network. Bluetooth is not used. This local version does not work over mobile data or away from home.</p>
+    </form>
+  </section>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>sentinel<small>PERSONAL SECURITY</small></span></div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-page="overview"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>Overview</button>
+        <button data-page="devices"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8m-4-4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>My devices</button>
+        <button data-page="activity"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13h4l3-8 4 14 3-6h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Activity <span class="count">1</span></button>
+        <button data-page="settings"><svg viewBox="0 0 24 24" fill="none"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="1.7"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3.1-1.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-1.3-3.1h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 1.3-3.1l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3.1-1.3v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="device-mini"><div class="device-mini-top"><span class="device-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8m-4-4v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span><div class="device-name">This laptop</div><div class="device-sub">Last seen just now</div></span><span class="online-dot"></span></div></div>
+        <div class="side-profile"><div class="avatar">S</div><div><div class="profile-name">Sam Rivera</div><div class="profile-plan">Personal plan</div></div></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.8"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>sentinel</div>
+        <div class="breadcrumb">Personal security <span> / </span> <b id="breadcrumb-page">Overview</b></div>
+        <div class="top-actions">
+          <button class="icon-button" id="theme-shortcut" aria-label="Toggle light and dark theme" title="Toggle theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20.2 15.2A8.4 8.4 0 0 1 8.8 3.8a8.5 8.5 0 1 0 11.4 11.4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
+          <button class="icon-button" id="notifications-button" aria-label="Notifications"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="notification-indicator"></span></button>
+          <div class="avatar">S</div>
+        </div>
+      </header>
+
+      <section class="page active" id="page-overview">
+        <div class="heading-row"><div><h1>Good afternoon, Sam</h1><div class="subheading">Control your laptop from your phone over your private Wi-Fi.</div></div><div class="updated"><span class="online-dot" style="background:var(--amber);box-shadow:0 0 0 3px rgba(242,188,100,.12)"></span>Local network · PIN protected</div></div>
+        <div class="alert-banner" id="alert-banner"><span class="alert-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.3 3.9 2.7 17.1A2 2 0 0 0 4.4 20h15.2a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="alert-text"><strong>Sign-in monitoring is not configured</strong><br>This build does not monitor sign-ins or send phone alerts · Today at 2:41 PM</div><button class="alert-dismiss" aria-label="Dismiss alert" id="dismiss-alert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+        <div class="grid">
+          <div class="card protection-card" id="protection-card">
+            <div class="card-heading"><span class="eyebrow">Protection status</span><span class="status-pill" id="protection-pill"><span class="online-dot"></span><span>Protected</span></span></div>
+            <div class="protection-main"><div class="protect-copy"><h2 id="protection-title">You're in control</h2><p id="protection-description">Your laptop is connected on your local network. Lock it remotely any time.</p></div><div class="shield-visual"><svg width="43" height="43" viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+            <button class="lock-button" id="lock-button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Lock my laptop now</span></button>
+            <div class="secure-note">PIN-protected command · Only you can control your devices</div>
+          </div>
+          <div class="side-stack">
+            <div class="card siren-card"><div><div class="siren-top"><span class="eyebrow">Emergency response</span><span class="siren-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4M12 1v2M4 4l2 2m14-2-2 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><h3>Sound the siren</h3><p>Play a loud alert on your laptop.</p></div><div class="siren-action"><span class="device-sub">Use if someone won't stop</span><button class="text-button danger" id="siren-button">Activate siren</button></div></div>
+            <div class="card device-card"><div class="device-card-top"><span class="device-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8m-4-4v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><div><h3>This laptop</h3><p>This device · This device</p></div><span class="online-dot"></span></div><div class="device-details"><span>Status <strong id="device-status">Connected</strong></span><span>Battery <strong>84%</strong></span></div></div>
+          </div>
+        </div>
+        <div class="section-row"><h2 class="section-title">Recent activity</h2><button class="link-button" data-goto="activity">View all activity →</button></div>
+        <div class="card activity" id="activity-preview">
+          <div class="activity-row"><span class="activity-icon warning"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.3 3.9 2.7 17.1A2 2 0 0 0 4.4 20h15.2a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><div class="activity-title">Example: sign-in attempt</div><div class="activity-desc">This laptop · Location unavailable</div></span><span class="activity-time">2:41 PM</span></div>
+          <div class="activity-row"><span class="activity-icon good"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><div class="activity-title">Example: device connected</div><div class="activity-desc">This laptop · Connected to Sentinel</div></span><span class="activity-time">9:12 AM</span></div>
+          <div class="activity-row"><span class="activity-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7"/></svg></span><span><div class="activity-title">Protection schedule started</div><div class="activity-desc">Away mode · Automatic protection</div></span><span class="activity-time">8:30 AM</span></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="heading-row"><div><h1>Settings</h1><div class="subheading">Make Sentinel work the way you do.</div></div></div>
+        <div class="settings-layout"><div class="card settings-nav" role="tablist" aria-label="Settings categories"><button class="active" data-settings="general">General</button><button data-settings="security">Security</button><button data-settings="notifications">Notifications</button><button data-settings="devices-settings">Devices</button><button data-settings="privacy">Privacy</button></div>
+          <div class="card settings-content">
+            <section class="settings-section active" id="settings-general"><h2>General</h2><p class="settings-description">Personalize your Sentinel experience.</p>
+              <div class="setting-row"><div><div class="setting-name">Appearance</div><div class="setting-help">Choose your preferred theme.</div></div><div class="theme-choice"><button data-theme-choice="light">☼ Light</button><button class="active" data-theme-choice="dark">◐ Dark</button><button data-theme-choice="system">System</button></div></div>
+              <div class="setting-row"><div><div class="setting-name">Language</div><div class="setting-help">Language used across the app.</div></div><select aria-label="Language"><option>English (US)</option><option>Español</option><option>Français</option><option>Deutsch</option></select></div>
+              <div class="setting-row"><div><div class="setting-name">Time zone</div><div class="setting-help">Used for activity timestamps.</div></div><select aria-label="Time zone"><option>Automatic (GMT−7)</option><option>GMT−8 Pacific</option><option>GMT−5 Eastern</option><option>GMT+0 London</option></select></div>
+              <div class="setting-row"><div><div class="setting-name">Compact layout</div><div class="setting-help">Show more information in less space.</div></div><button class="toggle" role="switch" aria-checked="false" aria-label="Compact layout"></button></div>
+            </section>
+            <section class="settings-section" id="settings-security"><h2>Security</h2><p class="settings-description">Control how your devices respond to suspicious activity.</p>
+              <div class="setting-row"><div><div class="setting-name">Automatic protection</div><div class="setting-help">Arm protection when your phone leaves your trusted locations.</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="Automatic protection"></button></div>
+              <div class="setting-row"><div><div class="setting-name">Sign-in attempt alerts</div><div class="setting-help">Get notified when an unfamiliar person tries to access your laptop.</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="Sign-in attempt alerts"></button></div>
+              <div class="setting-row"><div><div class="setting-name">Siren duration</div><div class="setting-help">How long the alarm sounds before stopping automatically.</div></div><select aria-label="Siren duration"><option>30 seconds</option><option>1 minute</option><option>2 minutes</option></select></div>
+              <div class="setting-row"><div><div class="setting-name">Require confirmation for siren</div><div class="setting-help">Prevent accidental siren activation from your phone.</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="Require confirmation for siren"></button></div>
+            </section>
+            <section class="settings-section" id="settings-notifications"><h2>Notifications</h2><p class="settings-description">Choose what Sentinel should let you know about.</p>
+              <div class="setting-row"><div><div class="setting-name">Push notifications</div><div class="setting-help">Receive alerts on your phone, even when the app is closed.</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="Push notifications"></button></div>
+              <div class="setting-row"><div><div class="setting-name">Suspicious activity</div><div class="setting-help">Sign-in attempts, unexpected unlocks, and device changes.</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="Suspicious activity notifications"></button></div>
+              <div class="setting-row"><div><div class="setting-name">Device connection changes</div><div class="setting-help">When a protected device goes offline or reconnects.</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="Device connection notifications"></button></div>
+              <div class="setting-row"><div><div class="setting-name">Weekly security summary</div><div class="setting-help">A quick overview of your devices and recent activity.</div></div><button class="toggle" role="switch" aria-checked="false" aria-label="Weekly security summary"></button></div>
+            </section>
+            <section class="settings-section" id="settings-devices-settings"><h2>Devices</h2><p class="settings-description">Manage devices connected to your Sentinel account.</p><div class="device-list"><div class="device-list-item"><span class="device-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8m-4-4v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><div class="device-info"><strong>This laptop</strong><p>This device · Windows · Added today</p></div><span class="status-pill"><span class="online-dot"></span>Connected</span></div><button class="text-button" id="add-device">＋ Add a device</button></div></section>
+            <section class="settings-section" id="settings-privacy"><h2>Privacy</h2><p class="settings-description">You're in control of your information and account.</p>
+              <div class="setting-row"><div><div class="setting-name">Location services</div><div class="setting-help">Use your phone location to enable trusted locations and away mode.</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="Location services"></button></div>
+              <div class="setting-row"><div><div class="setting-name">Share diagnostics</div><div class="setting-help">Help improve Sentinel by sharing anonymous app diagnostics.</div></div><button class="toggle" role="switch" aria-checked="false" aria-label="Share diagnostics"></button></div>
+              <div class="setting-row"><div><div class="setting-name">Two-factor authentication</div><div class="setting-help">Add another layer of protection to your account.</div></div><button class="text-button" id="manage-2fa">Manage</button></div>
+              <div class="setting-row"><div><div class="setting-name">Trusted devices</div><div class="setting-help">Review devices that can send commands to your laptop.</div></div><button class="text-button" data-settings-jump="devices-settings">Review</button></div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section class="page" id="page-devices"><div class="heading-row"><div><h1>My devices</h1><div class="subheading">Devices reachable on your local network.</div></div><button class="text-button" id="add-device-page">＋ Add a device</button></div><div class="device-list"><div class="card device-list-item"><span class="device-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8m-4-4v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><div class="device-info"><strong>This laptop</strong><p>This device · Windows · Battery 84% · Last seen just now</p></div><span class="status-pill"><span class="online-dot"></span>Connected</span></div><div class="card empty-note">Need to protect another laptop? Add the Sentinel companion app to your device to get started.</div></div></section>
+      <section class="page" id="page-activity"><div class="heading-row"><div><h1>Activity</h1><div class="subheading">A timeline of security events across your devices.</div></div><select aria-label="Filter activity"><option>All activity</option><option>Security alerts</option><option>Device events</option></select></div><div class="card activity"><div class="activity-row"><span class="activity-icon warning"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.3 3.9 2.7 17.1A2 2 0 0 0 4.4 20h15.2a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><div class="activity-title">Example: sign-in attempt</div><div class="activity-desc">This laptop · Location unavailable · You were notified</div></span><span class="activity-time">Today, 2:41 PM</span></div><div class="activity-row"><span class="activity-icon good"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7"/></svg></span><span><div class="activity-title">Example: device connected</div><div class="activity-desc">This laptop · Connected to Sentinel</div></span><span class="activity-time">Today, 9:12 AM</span></div><div class="activity-row"><span class="activity-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7"/></svg></span><span><div class="activity-title">Protection schedule started</div><div class="activity-desc">Away mode · Automatic protection</div></span><span class="activity-time">Today, 8:30 AM</span></div></div></section>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="Mobile navigation"><button class="active" data-page="overview"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>Home</button><button data-page="devices"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8m-4-4v4" stroke="currentColor" stroke-width="1.7"/></svg>Devices</button><button data-page="activity"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13h4l3-8 4 14 3-6h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Activity</button><button data-page="settings"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19 13.5a1.7 1.7 0 0 0 .4 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 0 0-1.8.6l-.1.2h-3.6l-.1-.2a1.7 1.7 0 0 0-1.8-.6l-.2.1-1.8-3.1.1-.1a1.7 1.7 0 0 0 .4-1.9l-.1-.2H6.2v-2.6h.2a1.7 1.7 0 0 0 1.3-2.4l-.1-.2 1.8-3.1.2.1a1.7 1.7 0 0 0 1.8-.6l.1-.2h3.6l.1.2a1.7 1.7 0 0 0 1.8.6l.2-.1 1.8 3.1-.1.2a1.7 1.7 0 0 0 1.3 2.4h.2v2.6h-.2a1.7 1.7 0 0 0-1.2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Settings</button></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toastTimer;
+      var statusTimer;
+      var locked = false;
+      var sirenOn = false;
+      var pageNames = { overview: "Overview", devices: "My devices", activity: "Activity", settings: "Settings" };
+      function toast(message) {
+        var el = document.getElementById("toast");
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+      function api(path, data) {
+        var options = {
+          method: data === undefined ? "GET" : "POST",
+          headers: { "X-Sentinel-Request": "1" },
+          credentials: "same-origin"
+        };
+        if (data !== undefined) {
+          options.headers["Content-Type"] = "application/json";
+          options.body = JSON.stringify(data);
+        }
+        return fetch(path, options).then(function (response) {
+          return response.json().then(function (result) {
+            if (!response.ok) throw new Error(result.error || "The request failed.");
+            return result;
+          });
+        });
+      }
+      function updateDeviceName(name) {
+        document.querySelectorAll(".device-name,.device-card h3,.device-list-item strong").forEach(function (element) {
+          element.textContent = name;
+        });
+      }
+      function updateLockState(isLocked) {
+        locked = isLocked;
+        var card = document.getElementById("protection-card");
+        var button = document.getElementById("lock-button");
+        var pill = document.getElementById("protection-pill");
+        card.classList.toggle("disarmed", locked);
+        button.classList.toggle("locked", locked);
+        button.querySelector("span").textContent = locked ? "Send lock again" : "Lock my laptop now";
+        pill.innerHTML = '<span class="online-dot"></span><span>' + (locked ? "Lock requested" : "Protected") + "</span>";
+        document.getElementById("protection-title").textContent = locked ? "Lock command sent" : "You're in control";
+        document.getElementById("protection-description").textContent = locked ? "Windows accepted the remote lock request. Your laptop screen may now be locked." : "Your laptop is connected on your local network. Lock it remotely any time.";
+        button.disabled = false;
+      }
+      function updateSirenState(isActive) {
+        sirenOn = isActive;
+        var button = document.getElementById("siren-button");
+        button.textContent = sirenOn ? "Stop siren" : "Activate siren";
+        button.classList.toggle("danger", sirenOn);
+      }
+      function unlockApp(status) {
+        document.body.classList.add("authenticated");
+        document.getElementById("login-error").textContent = "";
+        updateDeviceName(status.device);
+        document.getElementById("device-status").textContent = "Connected";
+        updateLockState(status.locked);
+        updateSirenState(status.siren);
+        if (!statusTimer) {
+          statusTimer = window.setInterval(function () {
+            api("/api/status").then(function (current) {
+              updateLockState(current.locked);
+              updateSirenState(current.siren);
+              document.getElementById("device-status").textContent = "Connected";
+            }).catch(function () {
+              document.getElementById("device-status").textContent = "Reconnecting…";
+            });
+          }, 3000);
+        }
+      }
+      function setTheme(theme) {
+        if (theme === "system") theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        root.setAttribute("data-theme", theme);
+        document.querySelectorAll("[data-theme-choice]").forEach(function (button) {
+          button.classList.toggle("active", button.getAttribute("data-theme-choice") === theme);
+        });
+        try { localStorage.setItem("sentinel-theme", theme); } catch (_) {}
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "light" ? "#f4f6fa" : "#0c1018");
+      }
+      try { setTheme(localStorage.getItem("sentinel-theme") || "dark"); } catch (_) { setTheme("dark"); }
+      function showPage(page) {
+        document.querySelectorAll(".page").forEach(function (section) { section.classList.toggle("active", section.id === "page-" + page); });
+        document.querySelectorAll("[data-page]").forEach(function (button) { button.classList.toggle("active", button.getAttribute("data-page") === page); });
+        document.getElementById("breadcrumb-page").textContent = pageNames[page] || "Overview";
+        window.scrollTo(0, 0);
+      }
+      document.querySelectorAll("[data-page]").forEach(function (button) {
+        button.addEventListener("click", function () { showPage(button.getAttribute("data-page")); });
+      });
+      document.querySelectorAll("[data-goto]").forEach(function (button) {
+        button.addEventListener("click", function () { showPage(button.getAttribute("data-goto")); });
+      });
+      document.querySelectorAll("[data-settings]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var target = button.getAttribute("data-settings");
+          document.querySelectorAll("[data-settings]").forEach(function (item) { item.classList.toggle("active", item === button); });
+          document.querySelectorAll(".settings-section").forEach(function (section) { section.classList.toggle("active", section.id === "settings-" + target); });
+        });
+      });
+      document.querySelectorAll("[data-settings-jump]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var target = button.getAttribute("data-settings-jump");
+          document.querySelector('[data-page="settings"]').click();
+          document.querySelector('[data-settings="' + target + '"]').click();
+        });
+      });
+      document.querySelectorAll("[data-theme-choice]").forEach(function (button) {
+        button.addEventListener("click", function () { setTheme(button.getAttribute("data-theme-choice")); });
+      });
+      document.getElementById("theme-shortcut").addEventListener("click", function () {
+        setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+      document.getElementById("login-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var error = document.getElementById("login-error");
+        error.textContent = "";
+        api("/api/login", { pin: document.getElementById("pairing-pin").value }).then(function () {
+          return api("/api/status");
+        }).then(unlockApp).catch(function (problem) {
+          error.textContent = problem.message;
+        });
+      });
+      document.querySelectorAll(".toggle").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var enabled = button.getAttribute("aria-checked") !== "true";
+          button.setAttribute("aria-checked", String(enabled));
+          toast(button.getAttribute("aria-label") + (enabled ? " enabled" : " disabled"));
+        });
+      });
+      document.getElementById("lock-button").addEventListener("click", function () {
+        api("/api/lock", {}).then(function () {
+          updateLockState(true);
+          toast("Windows lock command sent");
+        }).catch(function (problem) { toast(problem.message); });
+      });
+      document.getElementById("siren-button").addEventListener("click", function () {
+        api("/api/siren", { active: !sirenOn }).then(function (result) {
+          updateSirenState(result.active);
+          toast(result.active ? "Laptop siren activated (30-second limit)" : "Laptop siren stopped");
+        }).catch(function (problem) { toast(problem.message); });
+      });
+      document.getElementById("dismiss-alert").addEventListener("click", function () { document.getElementById("alert-banner").remove(); });
+      document.getElementById("notifications-button").addEventListener("click", function () {
+        document.querySelector('[data-page="activity"]').click();
+        toast("Showing your recent security activity");
+      });
+      document.getElementById("add-device").addEventListener("click", function () { toast("Open Sentinel on another laptop to pair it"); });
+      document.getElementById("add-device-page").addEventListener("click", function () { toast("Open Sentinel on another laptop to pair it"); });
+      document.getElementById("manage-2fa").addEventListener("click", function () { toast("Two-factor authentication is managed in your account"); });
+    }());
+  </script>
+</body>
+</html>
